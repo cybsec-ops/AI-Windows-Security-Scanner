@@ -1,0 +1,17 @@
+# runtime output folders
+logs/
+reports/
+quarantine/
+
+# generated scan files
+*.csv
+*.log
+*.html
+
+# python cache
+__pycache__/
+*.pyc
+
+# secrets
+.env
+apikey.txt
