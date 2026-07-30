@@ -24,3 +24,4 @@ data/
 .coverage
 .pytest_cache/
 .mypy_cache/
+.venv/
