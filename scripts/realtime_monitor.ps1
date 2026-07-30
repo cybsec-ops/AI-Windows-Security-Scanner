@@ -1,25 +1,12 @@
+[CmdletBinding()]
+param(
+    [ValidateRange(10, 3600)][int]$IntervalSeconds = 60,
+    [ValidateRange(1, 1000)][int]$MaxEvents = 200
+)
+
+$ErrorActionPreference = "Stop"
+Write-Host "Starting bounded Sysmon collection. Stop with Ctrl+C."
 while ($true) {
-
-Write-Host "Realtime monitoring..."
-
-# monitor suspicious processes
-Get-Process |
-Where {
-
-$_.CPU -gt 300
-
-} | Export-Csv `
-C:\SecurityScanner\reports\realtime_process.csv `
--NoTypeInformation
-
-# check sysmon events
-powershell C:\SecurityScanner\scripts\parse_sysmon_logs.ps1
-
-# ransomware check
-powershell C:\SecurityScanner\scripts\ransomware_detection.ps1
-
-# auto remediation
-powershell C:\SecurityScanner\scripts\auto_remediation.ps1
-
-Start-Sleep 60
+    & (Join-Path $PSScriptRoot "collect_sysmon.ps1") -MaxEvents $MaxEvents
+    Start-Sleep -Seconds $IntervalSeconds
 }

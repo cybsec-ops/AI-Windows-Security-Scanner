@@ -1,5 +1,8 @@
-numpy
-pandas
-scikit-learn
-joblib
-pefile
+# The SOC/API platform uses the Python 3.11 standard library.
+# Optional PE static-analysis adapter:
+numpy>=1.24,<3
+pefile>=2023.2.7
+# Offline model-development utilities only (never loaded by the runtime):
+pandas>=2.0,<4
+scikit-learn>=1.3,<2
+joblib>=1.3,<2

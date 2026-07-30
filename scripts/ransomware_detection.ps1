@@ -1,4 +1,4 @@
-$BASE = "C:\SecurityScanner"
+$BASE = Split-Path -Parent $PSScriptRoot
 $REPORT = "$BASE\reports\ransomware_alert.csv"
 
 New-Item -ItemType Directory -Force -Path "$BASE\reports" | Out-Null

@@ -1,5 +1,7 @@
-$reports = Get-ChildItem `
-C:\SecurityScanner\reports\*.csv
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
+$ReportRoot = Join-Path $ProjectRoot "reports"
+New-Item -ItemType Directory -Force -Path $ReportRoot | Out-Null
+$reports = Get-ChildItem -Path (Join-Path $ReportRoot "*.csv") -ErrorAction SilentlyContinue
 
 $html = "<h1>Central Security Dashboard</h1>"
 
@@ -15,6 +17,4 @@ ConvertTo-Html `
 
 }
 
-$html |
-Out-File `
-C:\SecurityScanner\reports\central_dashboard.html
+$html | Out-File (Join-Path $ReportRoot "central_dashboard.html")

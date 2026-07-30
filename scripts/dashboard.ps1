@@ -1,4 +1,4 @@
-$BASE = "C:\SecurityScanner"
+$BASE = Split-Path -Parent $PSScriptRoot
 $REPORT = "$BASE\reports"
 
 mkdir $REPORT -ErrorAction SilentlyContinue

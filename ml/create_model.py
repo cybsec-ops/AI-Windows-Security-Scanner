@@ -1,6 +1,7 @@
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 import joblib
+from pathlib import Path
 
 #######################################################
 # dummy training data
@@ -34,9 +35,6 @@ model = RandomForestClassifier()
 
 model.fit(X,y)
 
-joblib.dump(
-model,
-"C:/SecurityScanner/ml/model.pkl"
-)
+joblib.dump(model, Path(__file__).resolve().parent / "model.pkl")
 
 print("model.pkl created")

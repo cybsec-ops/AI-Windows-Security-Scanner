@@ -1,22 +1,4 @@
-$score = 0
+[CmdletBinding()]
+param()
 
-if ($technique -eq "T1059") {
-
-$score += 5
-
-}
-
-if ($technique -eq "T1547") {
-
-$score += 8
-
-}
-
-if ($score -gt 10) {
-
-Write-Host "High risk attack chain detected"
-
-powershell `
-C:\SecurityScanner\scripts\auto_remediation.ps1
-
-}
+Write-Warning "The legacy score-only MITRE script is retired. ATT&CK mappings are now generated from versioned detections with supporting event evidence in the EDR-AI pipeline."

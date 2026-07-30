@@ -14,4 +14,13 @@ __pycache__/
 
 # secrets
 .env
+.env.*
 apikey.txt
+
+# platform runtime state
+data/
+
+# local test and coverage output
+.coverage
+.pytest_cache/
+.mypy_cache/

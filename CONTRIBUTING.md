@@ -1,61 +1,23 @@
-# Contributing to AI Windows Security Scanner
+# Contributing
 
-Thank you for your interest in contributing.
+Use Python 3.11+, type hints, bounded inputs and parameterized database operations.
+PowerShell must use repository-relative paths, approved telemetry scopes and
+`$ErrorActionPreference = "Stop"`. Never add malware, credentials, private
+telemetry, `.env` files or attack-generation features.
 
-This project focuses on defensive cybersecurity research and detection engineering.
+Before proposing a change:
 
----
+```powershell
+python -m unittest discover -s tests -v
+python -m compileall -q edr_ai tests main.py
+python main.py --check
+```
 
-# Ways to Contribute
+Detection changes require a stable rule ID/version, evidence, ATT&CK mapping,
+explainable severity/confidence/risk, remediation advice, false-positive guidance,
+positive fixtures and benign fixtures. DoS tests must analyze synthetic metadata
+only and must never transmit a flood.
 
-Improve detection logic  
-Add MITRE ATT&CK mappings  
-Enhance ML detection accuracy  
-Improve dashboard visualization  
-Add new threat detection modules  
-Improve documentation  
-
----
-
-# Contribution Workflow
-
-1. Fork repository
-2. Create new branch
-
-git checkout -b feature-name
-
-3. Commit changes
-
-git commit -m "Added improvement"
-
-4. Push branch
-
-git push origin feature-name
-
-5. Submit Pull Request
-
----
-
-# Coding Guidelines
-
-PowerShell scripts should follow clear modular structure
-
-Python scripts should follow PEP-8 standards
-
-Avoid hardcoding API keys
-
-Document new detection logic
-
----
-
-# Security Guidelines
-
-Do not upload malware samples
-Do not upload API keys
-Do not upload sensitive logs
-
----
-
-# Author
-
-Rivaldo Kurbah
+Document new settings and provider permissions. Keep simulation data isolated and
+visibly labelled. Do not silently delete alerts or historical evidence when
+tuning rules.

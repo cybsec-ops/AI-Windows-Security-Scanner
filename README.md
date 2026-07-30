@@ -1,202 +1,77 @@
-# AI Windows Security Scanner
+# EDR-AI Security Operations Platform
 
-AI-powered Windows endpoint security framework combining:
+EDR-AI is a defensive, local-first endpoint and network security platform. Version
+2 replaces the original collection of hard-coded scripts with a normalized event
+pipeline, explainable detections, SQLite persistence, structured logging, incident
+workflows, threat-intelligence matching, safe DoS/DDoS analytics, reversible
+quarantine, a background scanner, and a responsive SOC dashboard.
 
-• Sysmon telemetry monitoring  
-• MITRE ATT&CK technique mapping  
-• Machine learning zero-day malware detection  
-• Ransomware behaviour detection  
-• Credential theft detection  
-• Privilege escalation detection  
-• Memory injection detection  
-• CVE vulnerability scanning  
-• VirusTotal threat intelligence integration  
-• Automated remediation engine  
-• SOC dashboard reporting  
+The legacy Sysmon configuration and supporting scripts remain available. The new
+PowerShell collector submits genuine Windows Event Log records to the platform.
+No demo events are generated in production mode.
 
----
+## Quick start
 
-# Project Badges
+Requirements: Windows 10/11 or Server, Python 3.11+, and PowerShell 5.1+.
+Sysmon is optional but required for Sysmon telemetry.
 
-![Python](https://img.shields.io/badge/python-3.11-blue)
-![PowerShell](https://img.shields.io/badge/powershell-supported-blue)
-![Platform](https://img.shields.io/badge/platform-windows-lightgrey)
-![Security](https://img.shields.io/badge/security-endpoint%20defense-green)
-![MITRE](https://img.shields.io/badge/MITRE-ATT%26CK-red)
+```powershell
+Set-Location C:\EDR-Ai-System-Git
+python main.py --check
+python main.py
+```
 
----
+Open <http://127.0.0.1:8765>. In another administrator or Event Log Reader shell,
+submit genuine Sysmon records:
 
-# Architecture Overview
+```powershell
+.\scripts\collect_sysmon.ps1 -MaxEvents 200
+```
 
-Scheduler → Controller → Detection Modules → Response Engine → Dashboard
+The default listener is loopback-only. To bind to another interface, set
+`EDR_HOST` and a strong `EDR_API_TOKEN` in the process environment. Never put
+tokens in source files or frontend code.
 
----
+## Safe operating modes
 
-# Features
+- Production/default: accepts only submitted telemetry; simulation endpoints are
+  disabled.
+- Simulation/Demo: set `EDR_SIMULATION_MODE=true` before startup. Simulation
+  events must use `/api/simulation/events`; the backend forces their source to
+  `simulation`, stores a simulation flag, and displays separate counts and labels.
+- Response: disruptive actions require an explicit `confirmed` flag. No automatic
+  process termination, firewall modification, or endpoint isolation is enabled.
 
-## Threat Detection
+This software must only monitor systems and networks owned by or explicitly
+authorized by the operator. The DoS module analyzes metadata and contains no
+flooding or attack-generation capability.
 
-Zero-day malware detection using Machine Learning  
-Behaviour-based ransomware detection  
-Credential dumping detection  
-Privilege escalation detection  
-Memory injection detection  
-Persistence detection via Sysmon logs  
+## Documentation
 
----
+- [Architecture and event schema](docs/ARCHITECTURE.md)
+- [Installation and operations](docs/OPERATIONS.md)
+- [Security model and response](docs/SECURITY.md)
+- [Detection rules](docs/DETECTIONS.md)
+- [Development and testing](CONTRIBUTING.md)
 
-## Threat Intelligence
+## Testing
 
-MITRE ATT&CK mapping  
-VirusTotal hash reputation lookup  
-CVE vulnerability identification  
+```powershell
+python -m unittest discover -s tests -v
+python -m compileall -q edr_ai tests main.py
+python main.py --check
+```
 
----
+Tests use harmless local files and RFC 5737/3849 documentation addresses. They do
+not generate network traffic, use malware, or contact external threat services.
 
-## Automated Response
+## Optional PE metadata analysis
 
-Suspicious process termination  
-Auto remediation logic  
-Quarantine capability  
+Install `requirements.txt`, then run:
 
----
+```powershell
+python .\ml\ml_detector.py C:\Path\To\Authorized\File.exe
+```
 
-## Monitoring
-
-Weekly automated scan using Windows Task Scheduler  
-Real-time monitoring module  
-Sysmon log parsing  
-
----
-
-## Reporting
-
-SOC dashboard (HTML)  
-CSV forensic logs  
-Centralized security report  
-
----
-
-# Project Structure
-
-AI-Windows-Security-Scanner
-
-ml/  
-scripts/  
-sysmon/  
-README.md  
-requirements.txt  
-
----
-
-# Installation
-
-## 1 Install Python dependencies
-
-pip install -r requirements.txt
-
----
-
-## 2 Install Sysmon
-
-sysmon64.exe -i sysmon_config_soc.xml
-
----
-
-## 3 Run manually
-
-powershell scripts/main_controller.ps1
-
----
-
-## 4 Schedule weekly scan
-
-Use Windows Task Scheduler to run:
-
-scripts/main_controller.ps1
-
----
-
-# Output Reports
-
-reports/
-
-soc_dashboard.html  
-central_dashboard.html  
-sysmon_logs.csv  
-software_inventory.csv  
-ransomware_alert.csv  
-
----
-
-# Technologies Used
-
-PowerShell  
-Python  
-Sysmon  
-MITRE ATT&CK Framework  
-Machine Learning (scikit-learn)  
-VirusTotal API  
-
----
-
-# Contribution
-
-Contributions are welcome.
-
-You may contribute by:
-
-Improving detection logic  
-Adding MITRE ATT&CK mappings  
-Enhancing ML model accuracy  
-Improving dashboard visualization  
-Adding new threat detection modules  
-
-Steps:
-
-Fork repository  
-Create feature branch  
-Commit changes  
-Submit pull request  
-
----
-
-# License
-
-This project is intended for educational and research purposes.
-
-You may use and modify the code for:
-
-Learning  
-Research  
-Security testing labs  
-Academic projects  
-
----
-
-# Author
-
-Rivaldo Kurbah
-
-Cybersecurity enthusiast focused on:
-
-Endpoint security research  
-Malware detection techniques  
-MITRE ATT&CK threat analysis  
-Machine learning zero-day detection  
-Windows defensive security engineering  
-
----
-
-# Connect
-
-GitHub:
-https://github.com/cybsec-ops
-LinkedIn:
-www.linkedin.com/in/rivaldo-kurbah-14ab55228
-
-# Disclaimer
-
-This project is intended for educational use only.
-
-Do not deploy in production environments without proper validation.
+The result is an explainable static metadata assessment, not a malware verdict.
+The legacy pickle model is deliberately not loaded by the runtime.

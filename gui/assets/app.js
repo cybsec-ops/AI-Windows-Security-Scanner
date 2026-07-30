@@ -1,0 +1,29 @@
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+let latest=[], reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function api(path,options){const r=await fetch(path,options);if(!r.ok)throw new Error((await r.json()).error||r.statusText);return r.json()}
+function esc(v){const d=document.createElement('div');d.textContent=v??'';return d.innerHTML}
+function showError(e){$('#error').hidden=false;$('#error').textContent=`Backend error: ${e.message}`}
+function sev(s){return `<span class="sev ${esc(s)}">${esc(s)}</span>`}
+async function refresh(){
+ try{
+  const [summary,eventData,alertData,incidentData,health]=await Promise.all([api('/api/summary'),api('/api/events?limit=100'),api('/api/alerts'),api('/api/incidents'),api('/api/health')]);
+  $('#error').hidden=true; latest=eventData.items;
+  $('#risk').textContent=summary.current_risk_score;$('#endpoints').textContent=summary.active_endpoints;$('#alertCount').textContent=summary.open_alerts;$('#incidentCount').textContent=summary.active_incidents;$('#eventCount').textContent=summary.events;
+  $('#eventKinds').textContent=`${summary.genuine_events} genuine · ${summary.simulation_events} simulation`;$('#mode').textContent=health.simulation_mode?'SIMULATION MODE ENABLED':'GENUINE TELEMETRY';
+  $('#events').innerHTML=latest.slice(0,15).map(e=>`<tr><td>${esc(e.timestamp)}</td><td>${esc(e.source)}${e.simulation?' [SIM]':''}</td><td>${esc(e.endpoint_id)}</td><td>${esc(e.category)}</td><td>${esc(e.evidence?.detection_name||'—')}</td><td>${sev(e.severity)}</td><td>${esc(e.risk_score)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No events received.</td></tr>';
+  renderBars(summary.severity);renderRadar(latest.filter(e=>e.risk_score>0));renderStream(latest);renderCards('#alertsList',alertData.items,a=>`<strong>${esc(a.alert_id)}</strong> · ${sev(a.severity)} · ${esc(a.detection_name)}<br>Status: ${esc(a.status)} · Risk ${esc(a.risk_score)}`);
+  renderCards('#incidentsList',incidentData.items,i=>`<strong>${esc(i.incident_id)}</strong> · ${esc(i.title)}<br>${sev(i.severity)} · ${esc(i.status)} · Owner ${esc(i.owner)}`);
+  $('#healthData').innerHTML=Object.entries(health).map(([k,v])=>`<div class="card"><strong>${esc(k)}</strong>: ${esc(v)}</div>`).join('');
+ }catch(e){showError(e)}
+}
+function renderCards(sel,items,fn){$(sel).innerHTML=items.map(x=>`<div class="card">${fn(x)}</div>`).join('')||'<p class="empty">No records.</p>'}
+function renderBars(data){const total=Object.values(data).reduce((a,b)=>a+b,0)||1;$('#severity').innerHTML=['critical','high','medium','low','informational'].map(k=>`<div><div class="bar-label"><span>${k}</span><b>${data[k]||0}</b></div><div class="bar"><i style="width:${(data[k]||0)/total*100}%"></i></div></div>`).join('')}
+function renderRadar(events){const c=$('#radar'),x=c.getContext('2d'),w=c.width,h=c.height,cx=w/2,cy=h/2,r=145;x.clearRect(0,0,w,h);x.strokeStyle='#174958';x.fillStyle='#071820';x.fillRect(0,0,w,h);for(let i=1;i<=4;i++){x.beginPath();x.arc(cx,cy,r*i/4,0,7);x.stroke()}for(let i=0;i<8;i++){x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(i*Math.PI/4)*r,cy+Math.sin(i*Math.PI/4)*r);x.stroke()}events.slice(0,30).forEach((e,i)=>{const a=parseInt(e.event_id.replace(/\D/g,'').slice(-5)||i,10)%628/100,d=r*Math.min(.92,.2+e.risk_score/130);x.beginPath();x.fillStyle=e.severity==='critical'?'#ff5572':e.severity==='high'?'#ff8a5b':'#ffbd4a';x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,4,0,7);x.fill()});$('#radarEmpty').hidden=events.length>0}
+function renderStream(events){$('#stream').textContent=events.slice(0,50).map(e=>`${e.timestamp}  ${e.simulation?'[SIMULATION]':'[TELEMETRY]'}  ${e.category.padEnd(14)} ${e.endpoint_id}  ${e.rule_id||'normalized'}`).join('\n')||'Waiting for telemetry…'}
+async function loadPage(id){try{if(id==='dos'){const d=await api('/api/dos');renderCards('#dosList',d.findings,x=>`${sev(x.severity)} confidence ${x.confidence}<pre>${esc(JSON.stringify(x.metrics,null,2))}</pre>`)}if(id==='mitre'){const d=await api('/api/mitre');renderCards('#mitreGrid',d.items,x=>`<strong>${esc(x.tactic)}</strong><h3>${esc(x.technique)}</h3>Events ${x.event_count} · Risk ${x.risk}<br>Endpoints ${x.endpoints}<br><small>${esc(x.first_seen)} — ${esc(x.last_seen)}</small>`)}if(id==='scan')loadScans();if(id==='logs')loadLogs()}catch(e){showError(e)}}
+async function loadScans(){const d=await api('/api/scans');renderCards('#scans',d.items,s=>`<strong>${esc(s.scan_id)}</strong> · ${esc(s.status)}<br>${esc(s.processed)} / ${esc(s.total??'?')} · ${esc(s.progress??0)}% · ${esc(s.throughput)} objects/s<br><small>${esc(s.current_object)}</small>`)}
+async function loadLogs(){const q=$('#severityFilter').value;const d=await api(`/api/events?limit=200&severity=${encodeURIComponent(q)}`);renderCards('#logRows',d.items,e=>`${sev(e.severity)} <strong>${esc(e.timestamp)}</strong> ${esc(e.category)} · ${esc(e.endpoint_id)} · ${esc(e.rule_id||'normalized')}`)}
+$('#nav').addEventListener('click',e=>{if(!e.target.dataset.page)return;$$('nav button').forEach(b=>b.classList.toggle('active',b===e.target));$$('.page').forEach(p=>p.classList.remove('active'));let id=e.target.dataset.page,target=$(`#${id}`);if(!target){target=$('#generic');$('#genericTitle').textContent=e.target.textContent}target.classList.add('active');$('#title').textContent=e.target.textContent;loadPage(id)});
+$('#refresh').onclick=refresh;$('#motion').onchange=e=>reduced=e.target.checked;$('#filterLogs').onclick=loadLogs;
+$('#startScan').onclick=async()=>{try{await api('/api/scans',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scope:$('#scanScope').value})});loadScans()}catch(e){showError(e)}};
+setInterval(()=>{if(!reduced)refresh()},10000);setInterval(()=>$('#clock').textContent=new Date().toISOString().replace('T',' ').slice(0,19)+' UTC',1000);refresh();
