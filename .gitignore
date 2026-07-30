@@ -1,3 +1,4 @@
+
 ############################################################
 # 1. Secrets / Credentials
 ############################################################
@@ -295,3 +296,22 @@ exports/
 ############################################################
 # END
 ############################################################
+=======
+# runtime output folders
+logs/
+reports/
+quarantine/
+
+# generated scan files
+*.csv
+*.log
+*.html
+
+# python cache
+__pycache__/
+*.pyc
+
+# secrets
+.env
+apikey.txt
+>>>>>>> f287b4b0d6bb5217fc3c51bb30bcd958c4abdd2a

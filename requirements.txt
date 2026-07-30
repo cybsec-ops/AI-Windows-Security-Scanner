@@ -1,3 +1,4 @@
+
 Flask>=3.1,<4
 joblib>=1.4,<2
 numpy>=1.26,<3
@@ -15,3 +16,10 @@ python-nmap>=0.7,<1
 volatility3>=2.8,<3
 WMI>=1.5.1; platform_system == "Windows"
 pywin32>=308; platform_system == "Windows"
+=======
+numpy
+pandas
+scikit-learn
+joblib
+pefile
+>>>>>>> f287b4b0d6bb5217fc3c51bb30bcd958c4abdd2a

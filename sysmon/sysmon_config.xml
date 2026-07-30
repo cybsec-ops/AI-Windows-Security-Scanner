@@ -1,0 +1,28 @@
+<Sysmon schemaversion="4.82">
+
+<EventFiltering>
+
+<!-- Process creation -->
+<ProcessCreate onmatch="include">
+    <CommandLine condition="contains">powershell</CommandLine>
+    <CommandLine condition="contains">cmd.exe</CommandLine>
+    <CommandLine condition="contains">wscript</CommandLine>
+</ProcessCreate>
+
+<!-- Network connections -->
+<NetworkConnect onmatch="include">
+</NetworkConnect>
+
+<!-- File creation -->
+<FileCreate onmatch="include">
+    <TargetFilename condition="contains">AppData</TargetFilename>
+</FileCreate>
+
+<!-- Registry persistence -->
+<RegistryEvent onmatch="include">
+    <TargetObject condition="contains">Run</TargetObject>
+</RegistryEvent>
+
+</EventFiltering>
+
+</Sysmon>
