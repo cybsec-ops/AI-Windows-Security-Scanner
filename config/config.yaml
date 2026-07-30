@@ -1,0 +1,45 @@
+paths:
+
+  watch_folder: "dataset"
+  quarantine_folder: "quarantine_storage"
+  data_folder: "data"
+
+ml:
+
+  model_path: "engine/ml_model/model.pkl"
+
+cnn:
+
+  model_path: "engine/ml_model/cnn_model.h5"
+
+logging:
+
+  level: "INFO"
+
+response:
+
+  auto_kill: false
+  auto_quarantine: false
+  require_confirmation: true
+
+network:
+
+  enabled: false
+  authorized_ranges: []
+  packet_capture_enabled: false
+
+ddos:
+
+  window_seconds: 60
+  baseline_windows: 20
+  automatic_blocking: false
+
+dashboard:
+
+  host: "127.0.0.1"
+  port: 5000
+  require_api_token: true
+
+simulation:
+
+  enabled: false

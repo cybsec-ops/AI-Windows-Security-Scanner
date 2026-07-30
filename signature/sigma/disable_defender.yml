@@ -1,0 +1,22 @@
+title: Windows Defender Disabled
+
+logsource:
+  category: registry_event
+
+detection:
+
+  selection:
+
+    TargetObject|contains:
+
+      - "DisableAntiSpyware"
+      - "DisableRealtimeMonitoring"
+
+condition: selection
+
+level: critical
+
+tags:
+
+  - attack.defense_evasion
+  - attack.t1562

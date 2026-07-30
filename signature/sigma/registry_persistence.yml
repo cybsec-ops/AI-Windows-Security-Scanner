@@ -1,0 +1,22 @@
+title: Registry Run Persistence
+id: sigma-001
+status: experimental
+description: Detect persistence via registry run keys
+
+logsource:
+  product: windows
+  category: registry_event
+
+detection:
+  selection:
+    registry_key:
+      - "Run"
+      - "RunOnce"
+
+  condition: selection
+
+level: high
+
+tags:
+  - attack.persistence
+  - attack.t1547

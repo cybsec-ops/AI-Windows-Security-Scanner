@@ -1,0 +1,21 @@
+title: LSASS Credential Dump Attempt
+
+logsource:
+  category: process_access
+
+detection:
+
+  selection:
+
+    TargetImage|contains:
+
+      - "lsass.exe"
+
+condition: selection
+
+level: critical
+
+tags:
+
+  - attack.credential_access
+  - attack.t1003

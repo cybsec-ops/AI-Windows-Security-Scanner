@@ -1,0 +1,60 @@
+title: Suspicious Scheduled Task Persistence
+id: 91bc9c2e-Schtask-Persistence
+status: experimental
+
+description: Detects scheduled task abuse for persistence and execution
+
+references:
+
+  - https://attack.mitre.org/techniques/T1053/
+
+author: Rivaldo Kurbah
+date: 2026-03-27
+
+logsource:
+
+  product: windows
+  category: process_creation
+
+detection:
+
+  selection:
+
+    CommandLine|contains:
+
+      - 'schtasks'
+      - '/create'
+      - '/sc'
+      - 'powershell'
+      - 'cmd.exe'
+      - 'wscript'
+      - 'cscript'
+
+  suspicious_flags:
+
+    CommandLine|contains:
+
+      - '/mo'
+      - '/ru SYSTEM'
+      - '/rl HIGHEST'
+
+  condition: selection AND suspicious_flags
+
+fields:
+
+  - CommandLine
+  - ParentImage
+  - User
+
+falsepositives:
+
+  - admin automation scripts
+  - backup tasks
+
+level: high
+
+tags:
+
+  - attack.persistence
+  - attack.execution
+  - attack.t1053

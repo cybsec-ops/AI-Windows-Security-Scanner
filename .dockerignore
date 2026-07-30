@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+venv
+__pycache__
+*.pyc
+data
+dataset
+logs
+quarantine
+quarantine_storage
+*.pkl
+*.h5
+*.pcap
+*.etl

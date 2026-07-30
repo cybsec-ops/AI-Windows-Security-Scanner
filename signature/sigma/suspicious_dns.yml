@@ -1,0 +1,23 @@
+title: Suspicious DNS Tunneling
+
+logsource:
+  category: dns_query
+
+detection:
+
+  selection:
+
+    QueryName|contains:
+
+      - ".xyz"
+      - ".top"
+      - ".ru"
+
+condition: selection
+
+level: medium
+
+tags:
+
+  - attack.command_control
+  - attack.t1071

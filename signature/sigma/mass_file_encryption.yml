@@ -1,0 +1,23 @@
+title: Mass File Encryption Activity
+
+logsource:
+  category: file_event
+
+detection:
+
+  selection:
+
+    TargetFilename|contains:
+
+      - ".locked"
+      - ".encrypted"
+      - ".crypto"
+
+condition: selection
+
+level: critical
+
+tags:
+
+  - attack.impact
+  - attack.t1486

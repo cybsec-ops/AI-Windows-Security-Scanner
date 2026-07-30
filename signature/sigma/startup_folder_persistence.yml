@@ -1,0 +1,21 @@
+title: Startup Folder Persistence
+
+logsource:
+  category: file_event
+
+detection:
+
+  selection:
+
+    TargetFilename|contains:
+
+      - "Start Menu\\Programs\\Startup"
+
+condition: selection
+
+level: high
+
+tags:
+
+  - attack.persistence
+  - attack.t1547

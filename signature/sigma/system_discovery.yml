@@ -1,0 +1,23 @@
+title: System Discovery Commands
+
+logsource:
+  category: process_creation
+
+detection:
+
+  selection:
+
+    CommandLine|contains:
+
+      - "systeminfo"
+      - "ipconfig"
+      - "tasklist"
+
+condition: selection
+
+level: medium
+
+tags:
+
+  - attack.discovery
+  - attack.t1082
