@@ -101,3 +101,8 @@ class ScanManager:
     def list(self) -> list[dict]:
         with self._lock:
             return [dict(value) for value in reversed(self._scans.values())]
+
+    def shutdown(self) -> None:
+        for _, cancel in self._controls.values():
+            cancel.set()
+        self._executor.shutdown(wait=False, cancel_futures=True)

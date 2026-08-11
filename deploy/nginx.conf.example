@@ -1,0 +1,24 @@
+# Example TLS termination. Replace names and certificate paths through deployment tooling.
+# Keep the application bound to loopback; this repository does not yet trust forwarded
+# client-address headers, so IP-based authorization must not depend on them.
+limit_req_zone $binary_remote_addr zone=edr_api:10m rate=10r/s;
+
+server {
+    listen 443 ssl http2;
+    server_name edr.example.invalid;
+    ssl_certificate /etc/nginx/tls/server.crt;
+    ssl_certificate_key /etc/nginx/tls/server.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    client_max_body_size 1m;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    location / {
+        limit_req zone=edr_api burst=20 nodelay;
+        proxy_pass http://127.0.0.1:8765;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Request-ID $request_id;
+        proxy_hide_header Server;
+    }
+}

@@ -1,4 +1,6 @@
-# The SOC/API platform uses the Python 3.11 standard library.
+# Runtime security dependencies are intentionally constrained to compatible major versions.
+argon2-cffi>=23.1.0,<24
+cryptography>=42.0.0,<45
 # Optional PE static-analysis adapter:
 numpy>=1.24,<3
 pefile>=2023.2.7

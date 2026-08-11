@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from .models import SecurityEvent, utc_now
+from .migrations import migrate, status as migration_status
 
 
 class Store:
@@ -27,49 +28,14 @@ class Store:
 
     def initialize(self) -> None:
         connection = sqlite3.connect(self.path)
-        connection.executescript("""
-        PRAGMA journal_mode=WAL;
-        CREATE TABLE IF NOT EXISTS events (
-          event_id TEXT PRIMARY KEY, fingerprint TEXT UNIQUE NOT NULL,
-          timestamp TEXT NOT NULL, category TEXT NOT NULL, source TEXT NOT NULL,
-          endpoint_id TEXT NOT NULL, severity TEXT NOT NULL, risk_score REAL NOT NULL,
-          simulation INTEGER NOT NULL DEFAULT 0, correlation_id TEXT, incident_id TEXT,
-          data TEXT NOT NULL
-        );
-        CREATE INDEX IF NOT EXISTS idx_events_time ON events(timestamp DESC);
-        CREATE INDEX IF NOT EXISTS idx_events_filters ON events(severity, category, endpoint_id);
-        CREATE TABLE IF NOT EXISTS alerts (
-          alert_id TEXT PRIMARY KEY, event_id TEXT NOT NULL, detection_name TEXT NOT NULL,
-          severity TEXT NOT NULL, confidence REAL NOT NULL, risk_score REAL NOT NULL,
-          status TEXT NOT NULL DEFAULT 'new', owner TEXT NOT NULL DEFAULT '',
-          notes TEXT NOT NULL DEFAULT '[]', created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
-          FOREIGN KEY(event_id) REFERENCES events(event_id)
-        );
-        CREATE TABLE IF NOT EXISTS incidents (
-          incident_id TEXT PRIMARY KEY, title TEXT NOT NULL, severity TEXT NOT NULL,
-          status TEXT NOT NULL DEFAULT 'new', owner TEXT NOT NULL DEFAULT '',
-          alert_ids TEXT NOT NULL DEFAULT '[]', notes TEXT NOT NULL DEFAULT '[]',
-          created_at TEXT NOT NULL, updated_at TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS indicators (
-          indicator_type TEXT NOT NULL, value TEXT NOT NULL, provider TEXT NOT NULL,
-          confidence REAL NOT NULL, category TEXT NOT NULL, first_seen TEXT,
-          last_seen TEXT, expires_at TEXT, tlp TEXT NOT NULL, tags TEXT NOT NULL,
-          imported_at TEXT NOT NULL, PRIMARY KEY(indicator_type, value, provider)
-        );
-        CREATE TABLE IF NOT EXISTS audit (
-          sequence INTEGER PRIMARY KEY AUTOINCREMENT, timestamp TEXT NOT NULL,
-          actor TEXT NOT NULL, operation TEXT NOT NULL, target TEXT NOT NULL,
-          result TEXT NOT NULL, context TEXT NOT NULL, previous_hash TEXT NOT NULL,
-          record_hash TEXT NOT NULL UNIQUE
-        );
-        CREATE TABLE IF NOT EXISTS quarantine (
-          item_id TEXT PRIMARY KEY, original_path TEXT NOT NULL, stored_path TEXT NOT NULL,
-          sha256 TEXT NOT NULL, size INTEGER NOT NULL, reason TEXT NOT NULL,
-          created_at TEXT NOT NULL, restored_at TEXT, status TEXT NOT NULL
-        );
-        """)
-        connection.close()
+        try:
+            connection.execute("PRAGMA journal_mode=WAL")
+            migrate(connection)
+        finally:
+            connection.close()
+
+    def migration_status(self) -> dict:
+        return migration_status(self.connection())
 
     def add_event(self, event: SecurityEvent) -> bool:
         data = event.to_dict()

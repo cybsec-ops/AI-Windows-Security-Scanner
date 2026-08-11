@@ -21,6 +21,12 @@ class Settings:
     simulation_mode: bool
     api_token: str | None
     retention_days: int
+    cors_origins: tuple[str, ...] = ()
+    secure_cookies: bool = False
+    session_seconds: int = 3600
+    max_request_bytes: int = 1024 * 1024
+    tls_cert_path: Path | None = None
+    tls_key_path: Path | None = None
 
     @classmethod
     def load(cls, base_dir: Path | None = None) -> "Settings":
@@ -32,10 +38,18 @@ class Settings:
         try:
             port = int(os.getenv("EDR_PORT", "8765"))
             retention = int(os.getenv("EDR_LOG_RETENTION_DAYS", "30"))
+            session_seconds = int(os.getenv("EDR_SESSION_SECONDS", "3600"))
+            max_request_bytes = int(os.getenv("EDR_MAX_REQUEST_BYTES", str(1024 * 1024)))
         except ValueError as exc:
             raise ValueError("EDR_PORT and EDR_LOG_RETENTION_DAYS must be integers") from exc
-        if not 1 <= port <= 65535 or not 1 <= retention <= 3650:
+        if (not 1 <= port <= 65535 or not 1 <= retention <= 3650
+                or not 300 <= session_seconds <= 86400
+                or not 1024 <= max_request_bytes <= 16 * 1024 * 1024):
             raise ValueError("Port or retention setting is outside the allowed range")
+        cert = os.getenv("EDR_TLS_CERT_PATH")
+        key = os.getenv("EDR_TLS_KEY_PATH")
+        if bool(cert) != bool(key):
+            raise ValueError("EDR_TLS_CERT_PATH and EDR_TLS_KEY_PATH must be configured together")
         return cls(
             base_dir=root,
             data_dir=data,
@@ -46,6 +60,14 @@ class Settings:
             simulation_mode=_bool_env("EDR_SIMULATION_MODE"),
             api_token=os.getenv("EDR_API_TOKEN"),
             retention_days=retention,
+            cors_origins=tuple(
+                item.strip() for item in os.getenv("EDR_CORS_ORIGINS", "").split(",") if item.strip()
+            ),
+            secure_cookies=_bool_env("EDR_SECURE_COOKIES"),
+            session_seconds=session_seconds,
+            max_request_bytes=max_request_bytes,
+            tls_cert_path=Path(cert).resolve() if cert else None,
+            tls_key_path=Path(key).resolve() if key else None,
         )
 
     def ensure_directories(self) -> None:

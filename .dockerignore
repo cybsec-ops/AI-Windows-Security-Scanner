@@ -1,0 +1,15 @@
+.git
+.agents
+.codex
+.env
+.env.*
+.venv
+__pycache__
+*.pyc
+data
+logs
+reports
+quarantine
+sysmon/*.exe
+sysmon/*.zip
+ml/model.pkl
